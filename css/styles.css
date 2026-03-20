@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Merriweather:wght@900&display=swap');
+
 /* Biến màu sắc - định nghĩa các màu chính của website */
 :root {
     --primary: #8B4513;   /* Màu nâu chính - màu cà phê */
@@ -52,15 +54,9 @@ header {
     align-items: center;
 }
 
-.logo img {
-    height: 50px;
-}
-
-.logo-text {
-    font-size: 24px;
-    font-weight: bold;
-    color: var(--primary);
-    margin-left: 10px;
+.logo-image {
+    height: 60px;
+    width: auto;
 }
 
 nav ul {
@@ -149,6 +145,38 @@ nav a:hover::after {
     width: 250px;
     outline: none;
     border-color: var(--primary);
+    box-shadow: 0 0 5px rgba(139, 69, 19, 0.3);
+}
+
+/* Animation cho notification */
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOut {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(100%);
+        opacity: 0;
+    }
+}
+
+.notification {
+    animation: slideIn 0.3s ease-out;
+}
+
+.notification.hide {
+    animation: slideOut 0.3s ease-out;
 }
 
 .btn {

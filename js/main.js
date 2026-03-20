@@ -1,13 +1,14 @@
 // Sử dụng dữ liệu từ file data.js
-const products = PRODUCTS_DATA;
+let products = [...PRODUCTS_DATA]; // Sao chép để có thể cập nhật
 
 // Biến toàn cục - lưu trữ trạng thái của ứng dụng
 let currentProduct = null;  // Sản phẩm hiện tại đang xem trong modal
 let cartManager;            // Instance của CartManager
+let socket = null;          // WebSocket connection
 
 // DOM Elements - lấy các phần tử HTML để thao tác
 const productModal = document.getElementById('product-modal');     // Modal hiển thị chi tiết sản phẩm
-const searchInput = document.querySelector('.search-input');       // Ô tìm kiếm
+const searchInput = document.getElementById('search-input');       // Ô tìm kiếm
 const filterButtons = document.querySelectorAll('.filter-btn');    // Các nút lọc sản phẩm
 
 // Hàm mở giỏ hàng khi bấm nút "Đặt hàng" ở header
@@ -60,15 +61,96 @@ function searchProducts(query) {
     const searchTerm = query.toLowerCase().trim();
     const productCards = document.querySelectorAll('.product-card');
     
+    // Nếu không có từ khóa tìm kiếm, hiển thị tất cả
+    if (searchTerm === '') {
+        productCards.forEach(card => {
+            card.style.display = 'block';
+        });
+        return;
+    }
+    
     productCards.forEach(card => {
-        const productName = card.getAttribute('data-name').toLowerCase();
-        
-        if (productName.includes(searchTerm)) {
+        const productName = card.getAttribute('data-name');
+        if (productName && productName.toLowerCase().includes(searchTerm)) {
             card.style.display = 'block';
         } else {
             card.style.display = 'none';
         }
     });
+}
+
+// Thiết lập WebSocket cho cập nhật real-time
+function setupWebSocket() {
+    try {
+        socket = io();
+        
+        socket.on('connect', () => {
+            console.log('✅ Khách hàng kết nối WebSocket thành công');
+        });
+        
+        socket.on('disconnect', () => {
+            console.log('❌ Mất kết nối WebSocket');
+        });
+        
+        // Lắng nghe sự kiện xóa sản phẩm
+        socket.on('product-deleted', (data) => {
+            console.log('🗑️ Sản phẩm đã bị xóa:', data.productId);
+            
+            // Xóa sản phẩm khỏi mảng
+            const productIndex = products.findIndex(p => p.id === data.productId);
+            if (productIndex !== -1) {
+                products.splice(productIndex, 1);
+                
+                // Cập nhật lại giao diện
+                renderProducts();
+                
+                // Kiểm tra nếu sản phẩm đang mở trong modal thì đóng lại
+                if (currentProduct && currentProduct.id === data.productId) {
+                    productModal.style.display = 'none';
+                    currentProduct = null;
+                }
+                
+                // Xóa sản phẩm khỏi giỏ hàng nếu có
+                if (cartManager) {
+                    cartManager.removeProductFromCart(data.productId);
+                }
+                
+                Utils.showNotification('Sản phẩm "' + data.productName + '" đã ngừng kinh doanh');
+            }
+        });
+        
+        // Lắng nghe sự kiện thêm sản phẩm mới
+        socket.on('product-added', (data) => {
+            console.log('✨ Sản phẩm mới:', data.product);
+            
+            // Thêm sản phẩm mới vào mảng
+            products.push(data.product);
+            
+            // Cập nhật lại giao diện
+            renderProducts();
+            
+            Utils.showNotification('Sản phẩm mới: "' + data.product.name + '"');
+        });
+        
+        // Lắng nghe sự kiện cập nhật sản phẩm
+        socket.on('product-updated', (data) => {
+            console.log('🔄 Sản phẩm đã cập nhật:', data.product);
+            
+            // Tìm và cập nhật sản phẩm
+            const productIndex = products.findIndex(p => p.id === data.product.id);
+            if (productIndex !== -1) {
+                products[productIndex] = data.product;
+                
+                // Cập nhật lại giao diện
+                renderProducts();
+                
+                Utils.showNotification('Sản phẩm "' + data.product.name + '" đã được cập nhật');
+            }
+        });
+        
+    } catch (error) {
+        console.error('Lỗi khi thiết lập WebSocket:', error);
+    }
 }
 
 // Sự kiện khi trang được tải - chạy khi DOM đã sẵn sàng
@@ -79,6 +161,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Khởi tạo CartManager
     cartManager = new CartManager();
     cartManager.updateCart();
+    
+    // Thiết lập WebSocket
+    setupWebSocket();
     
     // Smooth scrolling cho các liên kết nội bộ 
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
@@ -184,9 +269,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
     
     // Sự kiện cho ô tìm kiếm với debounce
-    searchInput.addEventListener('input', Utils.debounce(function() {
-        searchProducts(this.value);
-    }, 300));
+    if (searchInput) {
+        searchInput.addEventListener('input', Utils.debounce(function() {
+            searchProducts(this.value);
+        }, 300));
+    }
     
     // Mobile menu toggle
     const mobileMenuToggle = document.getElementById('mobile-menu-toggle');

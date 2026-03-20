@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo cáo - Coffee Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/admin-common.css">
+</head>
+<body>
+    <div id="admin-header"></div>
+    
+    <div class="container">
+        <div class="section">
+            <div class="section-header">
+                <h2>Báo cáo Doanh thu</h2>
+                <div>
+                    <select id="reportPeriod" class="form-control" style="display: inline-block; width: auto; margin-right: 10px;">
+                        <option value="today">Hôm nay</option>
+                        <option value="week">Tuần này</option>
+                        <option value="month">Tháng này</option>
+                        <option value="year">Năm này</option>
+                    </select>
+                    <button class="btn btn-primary" id="generateReportBtn">
+                        <i class="fas fa-chart-bar"></i> Tạo báo cáo
+                    </button>
+                </div>
+            </div>
+            
+            <div class="dashboard">
+                <div class="card sales">
+                    <h3>Tổng doanh thu</h3>
+                    <div class="value" id="totalRevenue">0 ₫</div>
+                    <p id="revenueGrowth">So với kỳ trước</p>
+                </div>
+                <div class="card orders">
+                    <h3>Tổng đơn hàng</h3>
+                    <div class="value" id="totalOrders">0</div>
+                    <p id="ordersGrowth">Đơn hàng đã xử lý</p>
+                </div>
+                <div class="card customers">
+                    <h3>Khách hàng mới</h3>
+                    <div class="value" id="newCustomers">0</div>
+                    <p id="customersGrowth">Khách hàng đăng ký mới</p>
+                </div>
+                <div class="card products">
+                    <h3>Sản phẩm bán chạy</h3>
+                    <div class="value" id="topProduct">-</div>
+                    <p id="topProductSales">Sản phẩm được yêu thích nhất</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <h2>Top sản phẩm bán chạy</h2>
+            </div>
+            <table id="topProductsTable">
+                <thead>
+                    <tr>
+                        <th>Tên sản phẩm</th>
+                        <th>Số lượng bán</th>
+                        <th>Doanh thu</th>
+                        <th>Tỷ lệ</th>
+                    </tr>
+                </thead>
+                <tbody id="topProductsTableBody">
+                    <!-- Dữ liệu sản phẩm bán chạy -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="../js/admin-common.js"></script>
+    <script src="../js/reports.js"></script>
+</body>
+</html>

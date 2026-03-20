@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan - Coffee Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/admin-common.css">
+</head>
+<body>
+    <div id="admin-header"></div>
+    
+    <div class="container">
+        <div class="dashboard">
+            <div class="card sales">
+                <h3>Doanh thu hôm nay</h3>
+                <div class="value" id="todayRevenue">0 ₫</div>
+                <p><i class="fas fa-arrow-up"></i> <span id="revenueChange">0%</span> so với hôm qua</p>
+            </div>
+            <div class="card products">
+                <h3>Sản phẩm</h3>
+                <div class="value" id="productCount">20</div>
+                <p id="newProducts">Sản phẩm có sẵn</p>
+            </div>
+            <div class="card customers">
+                <h3>Khách hàng</h3>
+                <div class="value" id="customerCount">0</div>
+                <p id="newCustomers">Khách hàng đã đăng ký</p>
+            </div>
+            <div class="card orders">
+                <h3>Đơn hàng</h3>
+                <div class="value" id="orderCount">0</div>
+                <p id="pendingOrders">Đơn chờ xử lý</p>
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <h2>Đơn hàng gần đây</h2>
+                <button class="btn btn-primary" id="refreshOrdersBtn">
+                    <i class="fas fa-sync"></i> Làm mới
+                </button>
+            </div>
+            <table id="ordersTable">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Khách hàng</th>
+                        <th>SĐT</th>
+                        <th>Tổng tiền</th>
+                        <th>Thời gian</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersTableBody">
+                    <!-- Dữ liệu đơn hàng -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="orderDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Chi tiết đơn hàng</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div id="orderDetailContent"></div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="../js/admin-common.js"></script>
+    <script src="../js/dashboard.js"></script>
+</body>
+</html>

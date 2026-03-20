@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API - Mocha Delight</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 8px; }
+        button { padding: 10px 20px; margin: 5px; background: #8B4513; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #A0522D; }
+        textarea { width: 100%; height: 200px; margin: 10px 0; }
+        .result { background: #f5f5f5; padding: 15px; border-radius: 4px; margin: 10px 0; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧪 Test API - Mocha Delight</h1>
+        
+        <div class="test-section">
+            <h3>1. Test Tạo Đơn Hàng</h3>
+            <button onclick="testCreateOrder()">Tạo Đơn Hàng Test</button>
+            <div id="createOrderResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>2. Test Lấy Đơn Hàng</h3>
+            <input type="text" id="orderCodeInput" placeholder="Nhập mã đơn hàng" style="padding: 8px; margin-right: 10px;">
+            <button onclick="testGetOrder()">Lấy Đơn Hàng</button>
+            <div id="getOrderResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>3. Test Lấy Khách Hàng</h3>
+            <input type="text" id="phoneInput" placeholder="Nhập số điện thoại" style="padding: 8px; margin-right: 10px;">
+            <button onclick="testGetCustomer()">Lấy Khách Hàng</button>
+            <div id="getCustomerResult" class="result"></div>
+        </div>
+        
+        <div class="test-section">
+            <h3>4. Custom API Test</h3>
+            <textarea id="customJson" placeholder="Nhập JSON data để test...">
+{
+  "customer": {
+    "full_name": "Nguyễn Văn Test",
+    "phone": "0987654321",
+    "email": "test@example.com",
+    "address": "123 Test Street, Test City"
+  },
+  "cart": [
+    {
+      "id": 1,
+      "name": "Cà phê Phin truyền thống",
+      "price": 35000,
+      "quantity": 2
+    }
+  ],
+  "payment_method": "cash",
+  "notes": "Test order"
+}
+            </textarea>
+            <button onclick="testCustomAPI()">Test Custom</button>
+            <div id="customResult" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        async function testCreateOrder() {
+            const resultDiv = document.getElementById('createOrderResult');
+            resultDiv.innerHTML = '⏳ Đang test...';
+            
+            const testData = {
+                customer: {
+                    full_name: "Nguyễn Văn Test",
+                    phone: "0123456789",
+                    email: "test@example.com",
+                    address: "123 Test Street, Ho Chi Minh City"
+                },
+                cart: [
+                    {
+                        id: 1,
+                        name: "Cà phê Phin truyền thống",
+                        price: 35000,
+                        quantity: 2
+                    },
+                    {
+                        id: 2,
+                        name: "Bạc xỉu",
+                        price: 45000,
+                        quantity: 1
+                    }
+                ],
+                payment_method: "cash",
+                notes: "Đơn hàng test từ API"
+            };
+            
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(testData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        ✅ <strong>Thành công!</strong><br>
+                        Mã đơn hàng: <strong>${result.data.order_code}</strong><br>
+                        Tổng tiền: <strong>${result.data.total_amount.toLocaleString()} ₫</strong><br>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                    
+                    // Tự động điền mã đơn hàng vào ô test
+                    document.getElementById('orderCodeInput').value = result.data.order_code;
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ <strong>Lỗi:</strong> ${error.message}`;
+            }
+        }
+        
+        async function testGetOrder() {
+            const orderCode = document.getElementById('orderCodeInput').value.trim();
+            const resultDiv = document.getElementById('getOrderResult');
+            
+            if (!orderCode) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '❌ Vui lòng nhập mã đơn hàng';
+                return;
+            }
+            
+            resultDiv.innerHTML = '⏳ Đang lấy đơn hàng...';
+            
+            try {
+                const response = await fetch(`/api/orders/${orderCode}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        ✅ <strong>Tìm thấy đơn hàng!</strong><br>
+                        <pre>${JSON.stringify(result.data, null, 2)}</pre>
+                    `;
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ <strong>Lỗi:</strong> ${error.message}`;
+            }
+        }
+        
+        async function testGetCustomer() {
+            const phone = document.getElementById('phoneInput').value.trim();
+            const resultDiv = document.getElementById('getCustomerResult');
+            
+            if (!phone) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '❌ Vui lòng nhập số điện thoại';
+                return;
+            }
+            
+            resultDiv.innerHTML = '⏳ Đang lấy thông tin khách hàng...';
+            
+            try {
+                const response = await fetch(`/api/customers/phone/${phone}`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        ✅ <strong>Tìm thấy khách hàng!</strong><br>
+                        <pre>${JSON.stringify(result.data, null, 2)}</pre>
+                    `;
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ <strong>Lỗi:</strong> ${error.message}`;
+            }
+        }
+        
+        async function testCustomAPI() {
+            const jsonData = document.getElementById('customJson').value.trim();
+            const resultDiv = document.getElementById('customResult');
+            
+            if (!jsonData) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = '❌ Vui lòng nhập JSON data';
+                return;
+            }
+            
+            resultDiv.innerHTML = '⏳ Đang test custom API...';
+            
+            try {
+                const data = JSON.parse(jsonData);
+                
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        ✅ <strong>Thành công!</strong><br>
+                        <pre>${JSON.stringify(result, null, 2)}</pre>
+                    `;
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.innerHTML = `❌ <strong>Lỗi:</strong> ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

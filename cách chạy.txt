@@ -1,0 +1,96 @@
+# HƯỚNG DẪN CHẠY HỆ THỐNG MOCHA DELIGHT
+
+## 🚀 CÁCH CHẠY NHANH
+
+### 1. Cài đặt MySQL
+- Tải XAMPP: https://www.apachefriends.org/
+- Hoặc MySQL: https://dev.mysql.com/downloads/mysql/
+- Khởi động MySQL service
+
+### 2. Tạo Database
+```sql
+-- Mở phpMyAdmin hoặc MySQL Workbench
+-- Import file: database.sql
+-- Hoặc copy-paste nội dung file database.sql và chạy
+```
+
+### 3. Cài đặt Dependencies
+```bash
+# Cài đặt tất cả dependencies
+npm install
+
+# Nếu lỗi thiếu module, cài thêm:
+npm install dotenv mysql2 body-parser socket.io
+
+# HOẶC chạy file tự động:
+update_realtime.bat
+```
+
+### 4. Cấu hình Database
+- Sửa file `.env`:
+```
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=mocha_delight
+DB_PORT=3306
+```
+
+### 5. Chạy Server
+```bash
+npm start
+```
+
+## 🌐 TRUY CẬP HỆ THỐNG
+
+- **Trang khách hàng**: http://localhost:3000
+- **Trang Admin**: http://localhost:3000/admin
+- **Test API**: http://localhost:3000/test-api.html
+
+## 📱 TÍNH NĂNG
+
+### Khách hàng:
+- Xem sản phẩm, thêm vào giỏ hàng
+- Đặt hàng (COD hoặc chuyển khoản)
+- Lưu thông tin giao hàng
+
+### Admin:
+- ✨ **Cập nhật REAL-TIME không cần reload** (WebSocket)
+- 🔔 Thông báo ngay lập tức khi có đơn mới
+- 🔊 Âm thanh thông báo tự động
+- 📧 Thông báo trình duyệt
+- Cập nhật trạng thái đơn hàng
+- Quản lý khách hàng
+
+## 🔧 TROUBLESHOOTING
+
+### Lỗi "Cannot find module":
+```bash
+# Xóa node_modules và cài lại
+rmdir /s node_modules
+npm install
+
+# Hoặc cài thủ công:
+npm install dotenv mysql2 body-parser cors express
+```
+
+### Lỗi MySQL:
+```bash
+# Kiểm tra MySQL đã chạy chưa
+# Windows: services.msc -> MySQL
+# XAMPP: Start MySQL trong Control Panel
+```
+
+### Lỗi Port 3000:
+```bash
+# Thay đổi port trong .env
+PORT=3001
+```
+
+### Lỗi kết nối:
+- Kiểm tra thông tin database trong `.env`
+- Đảm bảo MySQL đã tạo database `mocha_delight`
+
+## 📞 LIÊN HỆ
+- Website demo: https://mochacafe-alpha.vercel.app/
+- Hỗ trợ: Xem file SETUP.md để biết thêm chi tiết

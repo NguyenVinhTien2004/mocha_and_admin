@@ -77,11 +77,27 @@ class CheckoutModal {
                         margin-bottom: 10px;
                         padding: 15px 20px;
                     ">
-                        <div style="display: flex; align-items: center; margin-bottom: 15px;">
-                            <i class="fas fa-map-marker-alt" style="color: var(--primary); margin-right: 10px;"></i>
-                            <span style="font-weight: 600; color: var(--dark);">Địa chỉ nhận hàng</span>
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 15px;">
+                            <div style="display: flex; align-items: center;">
+                                <i class="fas fa-map-marker-alt" style="color: var(--primary); margin-right: 10px;"></i>
+                                <span style="font-weight: 600; color: var(--dark);">Địa chỉ nhận hàng</span>
+                            </div>
+                            <button type="button" id="editAddressBtn" style="
+                                background: none;
+                                border: 1px solid var(--primary);
+                                color: var(--primary);
+                                padding: 5px 10px;
+                                border-radius: 4px;
+                                font-size: 12px;
+                                cursor: pointer;
+                                display: none;
+                            ">
+                                <i class="fas fa-edit"></i> Sửa
+                            </button>
                         </div>
-                        <div style="margin-bottom: 10px;">
+                        
+                        <!-- Form nhập thông tin -->
+                        <div id="addressForm" style="margin-bottom: 10px;">
                             <input type="text" id="modalFullName" placeholder="Họ và tên" style="
                                 width: 100%;
                                 padding: 12px 15px;
@@ -105,7 +121,33 @@ class CheckoutModal {
                                 border-radius: 4px;
                                 font-size: 14px;
                                 resize: vertical;
+                                margin-bottom: 10px;
                             "></textarea>
+                            <button type="button" id="saveAddressBtn" style="
+                                background: var(--primary);
+                                color: white;
+                                border: none;
+                                padding: 8px 15px;
+                                border-radius: 4px;
+                                font-size: 12px;
+                                cursor: pointer;
+                                display: none;
+                            ">
+                                <i class="fas fa-save"></i> Lưu thông tin
+                            </button>
+                        </div>
+                        
+                        <!-- Hiển thị thông tin đã lưu -->
+                        <div id="savedAddressInfo" style="display: none; padding: 15px; background: #f8f9fa; border-radius: 6px; border-left: 4px solid var(--primary);">
+                            <div style="margin-bottom: 8px;">
+                                <strong>Họ tên:</strong> <span id="displayFullName"></span>
+                            </div>
+                            <div style="margin-bottom: 8px;">
+                                <strong>SĐT:</strong> <span id="displayPhone"></span>
+                            </div>
+                            <div>
+                                <strong>Địa chỉ:</strong> <span id="displayAddress"></span>
+                            </div>
                         </div>
                     </div>
 
@@ -434,6 +476,15 @@ class CheckoutModal {
         // Cập nhật nội dung chuyển khoản khi nhập SĐT
         this.modal.querySelector('#modalPhone').addEventListener('input', () => {
             this.updateTransferNote();
+        });
+        
+        // Xử lý sửa thông tin địa chỉ
+        this.modal.querySelector('#editAddressBtn').addEventListener('click', () => {
+            this.editAddress();
+        });
+        
+        this.modal.querySelector('#saveAddressBtn').addEventListener('click', () => {
+            this.saveAddress();
         });
         
         // Thêm hiệu ứng cho các input
@@ -871,6 +922,277 @@ class CheckoutModal {
         cartManager.updateCart();
         this.close();
     }
+    
+    loadSavedAddress() {
+        const savedAddress = localStorage.getItem('userAddress');
+        if (savedAddress) {
+            const addressData = JSON.parse(savedAddress);
+            
+            // Hiển thị thông tin đã lưu
+            this.modal.querySelector('#displayFullName').textContent = addressData.fullName;
+            this.modal.querySelector('#displayPhone').textContent = addressData.phone;
+            this.modal.querySelector('#displayAddress').textContent = addressData.address;
+            
+            // Ẩn form, hiện thông tin đã lưu
+            this.modal.querySelector('#addressForm').style.display = 'none';
+            this.modal.querySelector('#savedAddressInfo').style.display = 'block';
+            this.modal.querySelector('#editAddressBtn').style.display = 'inline-block';
+            
+            // Điền vào form ẩn để sử dụng khi submit
+            this.modal.querySelector('#modalFullName').value = addressData.fullName;
+            this.modal.querySelector('#modalPhone').value = addressData.phone;
+            this.modal.querySelector('#modalAddress').value = addressData.address;
+        } else {
+            // Hiện form nhập
+            this.modal.querySelector('#addressForm').style.display = 'block';
+            this.modal.querySelector('#savedAddressInfo').style.display = 'none';
+            this.modal.querySelector('#editAddressBtn').style.display = 'none';
+            this.modal.querySelector('#saveAddressBtn').style.display = 'inline-block';
+        }
+    }
+    
+    editAddress() {
+        // Hiện form sửa
+        this.modal.querySelector('#addressForm').style.display = 'block';
+        this.modal.querySelector('#savedAddressInfo').style.display = 'none';
+        this.modal.querySelector('#editAddressBtn').style.display = 'none';
+        this.modal.querySelector('#saveAddressBtn').style.display = 'inline-block';
+        
+        // Focus vào ô đầu tiên
+        this.modal.querySelector('#modalFullName').focus();
+    }
+    
+    saveAddress() {
+        const fullName = this.modal.querySelector('#modalFullName').value.trim();
+        const phone = this.modal.querySelector('#modalPhone').value.trim();
+        const address = this.modal.querySelector('#modalAddress').value.trim();
+        
+        if (!fullName || !phone || !address) {
+            alert('Vui lòng điền đầy đủ thông tin!');
+            return;
+        }
+        
+        // Lưu vào localStorage
+        const addressData = { fullName, phone, address };
+        localStorage.setItem('userAddress', JSON.stringify(addressData));
+        
+        // Hiển thị thông tin đã lưu
+        this.modal.querySelector('#displayFullName').textContent = fullName;
+        this.modal.querySelector('#displayPhone').textContent = phone;
+        this.modal.querySelector('#displayAddress').textContent = address;
+        
+        // Ẩn form, hiện thông tin đã lưu
+        this.modal.querySelector('#addressForm').style.display = 'none';
+        this.modal.querySelector('#savedAddressInfo').style.display = 'block';
+        this.modal.querySelector('#editAddressBtn').style.display = 'inline-block';
+        this.modal.querySelector('#saveAddressBtn').style.display = 'none';
+        
+        // Hiển thị thông báo
+        this.showNotification('Đã lưu thông tin giao hàng!');
+    }
+    
+    showNotification(message) {
+        // Tạo thông báo toast
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            z-index: 9999;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            animation: slideInRight 0.3s ease;
+        `;
+        toast.innerHTML = `<i class="fas fa-check-circle" style="margin-right: 8px;"></i>${message}`;
+        
+        // Thêm CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        document.body.appendChild(toast);
+        
+        // Tự động xóa sau 3 giây
+        setTimeout(() => {
+            toast.remove();
+            style.remove();
+        }, 3000);
+    }
+    
+    showPaymentMethodAlert() {
+        // Tạo modal thông báo đẹp
+        const alertModal = document.createElement('div');
+        alertModal.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            animation: fadeIn 0.3s ease;
+        `;
+        
+        alertModal.innerHTML = `
+            <div style="
+                background: white;
+                border-radius: 16px;
+                padding: 30px;
+                max-width: 400px;
+                width: 90%;
+                text-align: center;
+                box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+                animation: slideUp 0.4s ease;
+            ">
+                <div style="
+                    width: 70px;
+                    height: 70px;
+                    background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+                    border-radius: 50%;
+                    margin: 0 auto 20px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    animation: bounce 0.6s ease;
+                ">
+                    <i class="fas fa-credit-card" style="color: white; font-size: 28px;"></i>
+                </div>
+                
+                <h3 style="
+                    color: #333;
+                    margin-bottom: 15px;
+                    font-size: 20px;
+                    font-weight: 600;
+                ">Chọn phương thức thanh toán</h3>
+                
+                <p style="
+                    color: #666;
+                    margin-bottom: 25px;
+                    line-height: 1.5;
+                    font-size: 15px;
+                ">Bạn cần chọn một phương thức thanh toán để tiếp tục đặt hàng. Vui lòng chọn <strong>Tiền mặt (COD)</strong> hoặc <strong>Chuyển khoản</strong>.</p>
+                
+                <div style="
+                    display: flex;
+                    gap: 10px;
+                    justify-content: center;
+                ">
+                    <button onclick="this.parentElement.parentElement.parentElement.remove(); document.querySelector('.payment-method[data-method=\"cash\"]').click();" style="
+                        background: linear-gradient(135deg, #28a745, #20c997);
+                        color: white;
+                        border: none;
+                        padding: 12px 20px;
+                        border-radius: 8px;
+                        font-size: 14px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                        box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+                    " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(40, 167, 69, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(40, 167, 69, 0.3)';">
+                        <i class="fas fa-money-bill-wave" style="margin-right: 6px;"></i>
+                        Tiền mặt
+                    </button>
+                    
+                    <button onclick="this.parentElement.parentElement.parentElement.remove(); document.querySelector('.payment-method[data-method=\"banking\"]').click();" style="
+                        background: linear-gradient(135deg, #007bff, #0056b3);
+                        color: white;
+                        border: none;
+                        padding: 12px 20px;
+                        border-radius: 8px;
+                        font-size: 14px;
+                        font-weight: 600;
+                        cursor: pointer;
+                        transition: all 0.3s;
+                        box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+                    " onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0, 123, 255, 0.4)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 15px rgba(0, 123, 255, 0.3)';">
+                        <i class="fas fa-university" style="margin-right: 6px;"></i>
+                        Chuyển khoản
+                    </button>
+                </div>
+                
+                <button onclick="this.parentElement.parentElement.remove();" style="
+                    background: none;
+                    border: 1px solid #ddd;
+                    color: #666;
+                    padding: 8px 16px;
+                    border-radius: 6px;
+                    font-size: 13px;
+                    cursor: pointer;
+                    margin-top: 15px;
+                    transition: all 0.3s;
+                " onmouseover="this.style.borderColor='#999'; this.style.color='#333';" onmouseout="this.style.borderColor='#ddd'; this.style.color='#666';">
+                    Đóng
+                </button>
+            </div>
+        `;
+        
+        // Thêm CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            
+            @keyframes slideUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(30px) scale(0.9);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0) scale(1);
+                }
+            }
+            
+            @keyframes bounce {
+                0%, 20%, 50%, 80%, 100% {
+                    transform: translateY(0);
+                }
+                40% {
+                    transform: translateY(-10px);
+                }
+                60% {
+                    transform: translateY(-5px);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        document.body.appendChild(alertModal);
+        
+        // Tự động xóa style sau khi modal bị xóa
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                mutation.removedNodes.forEach((node) => {
+                    if (node === alertModal) {
+                        style.remove();
+                        observer.disconnect();
+                    }
+                });
+            });
+        });
+        observer.observe(document.body, { childList: true });
+        
+        // Đóng modal khi click bên ngoài
+        alertModal.addEventListener('click', (e) => {
+            if (e.target === alertModal) {
+                alertModal.remove();
+            }
+        });
+    }
 
     show(cart) {
         this.cart = cart;
@@ -878,6 +1200,7 @@ class CheckoutModal {
             this.createModal();
         }
         
+        this.loadSavedAddress();
         this.updateOrderSummary();
         this.modal.style.display = 'flex';
         document.body.style.overflow = 'hidden';
@@ -958,11 +1281,13 @@ class CheckoutModal {
         this.updateCashAmount();
     }
 
-    processOrder() {
+    async processOrder() {
         // Kiểm tra thông tin cơ bản
         const fullName = this.modal.querySelector('#modalFullName').value.trim();
         const phone = this.modal.querySelector('#modalPhone').value.trim();
         const address = this.modal.querySelector('#modalAddress').value.trim();
+        const email = this.modal.querySelector('#modalEmail').value.trim();
+        const notes = this.modal.querySelector('#modalNotes').value.trim();
         
         if (!fullName || !phone || !address) {
             alert('Vui lòng điền đầy đủ thông tin giao hàng!');
@@ -970,13 +1295,82 @@ class CheckoutModal {
         }
         
         if (!this.selectedPaymentMethod) {
-            alert('Vui lòng chọn phương thức thanh toán!');
+            this.showPaymentMethodAlert();
             return;
         }
         
-        // Hiển thị modal thông báo thành công
-        const orderCode = 'MD' + Date.now().toString().slice(-6);
-        this.showSuccessModal(orderCode);
+        // Kiểm tra thông tin banking nếu cần
+        let bankingInfo = null;
+        if (this.selectedPaymentMethod === 'banking') {
+            const accountHolder = this.modal.querySelector('#modalCustomerAccountHolder').value.trim();
+            const accountNumber = this.modal.querySelector('#modalCustomerAccountNumber').value.trim();
+            const branch = this.modal.querySelector('#modalCustomerBranch').value.trim();
+            
+            if (!this.selectedBank || !accountHolder || !accountNumber || !branch) {
+                alert('Vui lòng điền đầy đủ thông tin chuyển khoản!');
+                return;
+            }
+            
+            const transferNote = this.modal.querySelector('#modalTransferNote').textContent;
+            
+            bankingInfo = {
+                bank_code: this.selectedBank.code,
+                bank_name: this.selectedBank.name,
+                account_holder: accountHolder,
+                account_number: accountNumber,
+                branch: branch,
+                transfer_note: transferNote
+            };
+        }
+        
+        // Chuẩn bị dữ liệu gửi lên server
+        const orderData = {
+            customer: {
+                full_name: fullName,
+                phone: phone,
+                email: email,
+                address: address
+            },
+            cart: this.cart,
+            payment_method: this.selectedPaymentMethod,
+            notes: notes,
+            banking_info: bankingInfo
+        };
+        
+        try {
+            // Hiển thị loading
+            const submitBtn = this.modal.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Đang xử lý...';
+            submitBtn.disabled = true;
+            
+            // Gửi dữ liệu lên server
+            const response = await fetch('/api/orders', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(orderData)
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // Hiển thị modal thành công
+                this.showSuccessModal(result.data.order_code);
+            } else {
+                throw new Error(result.message || 'Lỗi không xác định');
+            }
+            
+        } catch (error) {
+            console.error('Lỗi khi đặt hàng:', error);
+            alert('Lỗi khi đặt hàng: ' + error.message);
+            
+            // Khôi phục nút
+            const submitBtn = this.modal.querySelector('button[type="submit"]');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        }
     }
 }
 

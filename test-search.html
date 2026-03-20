@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Tìm Kiếm - Mocha Delight</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .search-box { margin: 20px 0; }
+        .search-input { padding: 10px; width: 300px; border: 1px solid #ddd; border-radius: 5px; }
+        .product-card { border: 1px solid #ddd; margin: 10px 0; padding: 15px; border-radius: 5px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <h1>Test Tính Năng Tìm Kiếm</h1>
+    
+    <div class="search-box">
+        <input type="text" id="test-search" class="search-input" placeholder="Tìm kiếm sản phẩm...">
+    </div>
+    
+    <div id="products-container">
+        <div class="product-card" data-name="Americano">
+            <h3>Americano</h3>
+            <p>Cà phê đen truyền thống</p>
+        </div>
+        <div class="product-card" data-name="Cappuccino">
+            <h3>Cappuccino</h3>
+            <p>Cà phê với sữa tươi</p>
+        </div>
+        <div class="product-card" data-name="Latte">
+            <h3>Latte</h3>
+            <p>Cà phê sữa mềm mại</p>
+        </div>
+        <div class="product-card" data-name="Espresso">
+            <h3>Espresso</h3>
+            <p>Cà phê đậm đà</p>
+        </div>
+    </div>
+
+    <script>
+        // Test tìm kiếm
+        const searchInput = document.getElementById('test-search');
+        const productCards = document.querySelectorAll('.product-card');
+
+        function searchProducts(query) {
+            const searchTerm = query.toLowerCase().trim();
+            
+            productCards.forEach(card => {
+                const productName = card.getAttribute('data-name');
+                if (productName && productName.toLowerCase().includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        searchInput.addEventListener('input', function() {
+            searchProducts(this.value);
+        });
+
+        console.log('Test search loaded successfully');
+        console.log('Search input:', searchInput);
+        console.log('Product cards:', productCards);
+    </script>
+</body>
+</html>

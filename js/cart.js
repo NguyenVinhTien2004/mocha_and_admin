@@ -178,6 +178,18 @@ class CartManager {
         this.closeCart();
     }
 
+    // Xóa sản phẩm khỏi giỏ hàng khi admin xóa sản phẩm
+    removeProductFromCart(productId) {
+        const initialLength = this.cart.length;
+        this.cart = this.cart.filter(item => item.id !== productId);
+        
+        if (this.cart.length < initialLength) {
+            this.updateCart();
+            return true; // Đã xóa
+        }
+        return false; // Không có sản phẩm nào bị xóa
+    }
+
     // Hiển thị thông báo
     showNotification(message) {
         alert(message);

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Sản phẩm - Coffee Manager</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/admin-common.css">
+</head>
+<body>
+    <div id="admin-header"></div>
+    
+    <div class="container">
+        <div class="section">
+            <div class="section-header">
+                <h2>Quản lý Sản phẩm</h2>
+                <button class="btn btn-primary" id="addProductBtn">
+                    <i class="fas fa-plus"></i> Thêm sản phẩm
+                </button>
+            </div>
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>Hình ảnh</th>
+                        <th>Tên sản phẩm</th>
+                        <th>Loại</th>
+                        <th>Giá</th>
+                        <th>Đánh giá</th>
+                        <th>Trạng thái</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody id="productsTableBody">
+                    <!-- Dữ liệu sản phẩm -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal" id="productModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModalTitle">Thêm sản phẩm mới</h3>
+                <span class="close">&times;</span>
+            </div>
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                <div class="form-group">
+                    <label for="productName">Tên sản phẩm</label>
+                    <input type="text" id="productName" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="productCategory">Loại sản phẩm</label>
+                    <select id="productCategory" class="form-control">
+                        <option value="coffee">Cà phê</option>
+                        <option value="special">Đặc biệt</option>
+                        <option value="cold">Đá xay</option>
+                        <option value="tea">Trà</option>
+                        <option value="cake">Bánh ngọt</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">Giá</label>
+                    <input type="number" id="productPrice" class="form-control" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="productImage">URL Hình ảnh</label>
+                    <input type="url" id="productImage" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label for="productDescription">Mô tả</label>
+                    <textarea id="productDescription" class="form-control" rows="3"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-danger" id="cancelProductBtn">Hủy</button>
+                    <button type="submit" class="btn btn-success">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script src="../js/admin-common.js"></script>
+    <script src="../js/products.js"></script>
+</body>
+</html>

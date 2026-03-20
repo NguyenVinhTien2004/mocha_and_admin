@@ -12,7 +12,7 @@
     <header>
         <div class="container header-container">
             <div class="logo">
-                <div class="logo-text">Mocha Delight</div>
+                <img src="/images/Gemini_Generated_Image_tvhakbtvhakbtvha.png" alt="Mocha Delight Logo" class="logo-image">
             </div>
             <button class="mobile-menu-toggle" id="mobile-menu-toggle">
                 <i class="fas fa-bars"></i>
@@ -29,7 +29,7 @@
             </nav>
             <div class="header-actions">
                 <div class="search-container">
-                    <input type="text" class="search-input" placeholder="Tìm kiếm sản phẩm...">
+                    <input type="text" id="search-input" class="search-input" placeholder="Tìm kiếm sản phẩm...">
                 </div>
                 <a href="#" id="cart-icon">
                     <i class="fas fa-shopping-cart"></i>
@@ -328,11 +328,14 @@
         </div>
     </div>
 
+    <script src="/socket.io/socket.io.js"></script>
     <script src="./js/data.js"></script>
     <script src="./js/utils.js"></script>
     <script src="./js/cart.js"></script>
     <script src="./js/product-renderer.js"></script>
     <script src="./js/checkout-modal.js"></script>
     <script src="./js/main.js"></script>
+    <!-- Debug script - remove in production -->
+    <script src="./debug-search.js"></script>
 </body>
 </html>

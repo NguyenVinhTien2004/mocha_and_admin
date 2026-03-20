@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coffee Manager - Quản lý Bán Cà phê</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/admin-common.css">
+    <style>
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <img src="/images/Gemini_Generated_Image_tvhakbtvhakbtvha.png" alt="Mocha Delight Logo" class="logo-image" onerror="this.style.display='none'">
+                    <h1><span class="logo-icon">☕</span> Coffee Manager</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="tab-btn active" data-tab="dashboard">Tổng quan</a></li>
+                        <li><a href="#" class="tab-btn" data-tab="products">Sản phẩm</a></li>
+                        <li><a href="#" class="tab-btn" data-tab="orders">Đơn hàng</a></li>
+                        <li><a href="#" class="tab-btn" data-tab="customers">Khách hàng</a></li>
+                        <li><a href="#" class="tab-btn" data-tab="reports">Báo cáo</a></li>
+                        <li>
+                            <div style="display: flex; align-items: center; gap: 10px; padding: 5px 10px; background: rgba(255,255,255,0.1); border-radius: 4px;">
+                                <div id="connectionStatus" style="width: 8px; height: 8px; border-radius: 50%; background: #28a745;"></div>
+                                <span style="font-size: 12px;">Online</span>
+                            </div>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <!-- Tab Dashboard -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard">
+                <div class="card sales">
+                    <h3>Doanh thu hôm nay</h3>
+                    <div class="value" id="todayRevenue">0 ₫</div>
+                    <p><i class="fas fa-arrow-up"></i> <span id="revenueChange">0%</span> so với hôm qua</p>
+                </div>
+                <div class="card products">
+                    <h3>Sản phẩm</h3>
+                    <div class="value" id="productCount">20</div>
+                    <p id="newProducts">Sản phẩm có sẵn</p>
+                </div>
+                <div class="card customers">
+                    <h3>Khách hàng</h3>
+                    <div class="value" id="customerCount">0</div>
+                    <p id="newCustomers">Khách hàng đã đăng ký</p>
+                </div>
+                <div class="card orders">
+                    <h3>Đơn hàng</h3>
+                    <div class="value" id="orderCount">0</div>
+                    <p id="pendingOrders">Đơn chờ xử lý</p>
+                </div>
+            </div>
+            
+            <div class="section">
+                <div class="section-header">
+                    <h2>Đơn hàng gần đây</h2>
+                    <button class="btn btn-primary" id="refreshOrdersBtn">
+                        <i class="fas fa-sync"></i> Làm mới
+                    </button>
+                </div>
+                <table id="ordersTable">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>SĐT</th>
+                            <th>Tổng tiền</th>
+                            <th>Thời gian</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ordersTableBody">
+                        <!-- Dữ liệu đơn hàng -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Tab Sản phẩm -->
+        <div id="products" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2>Quản lý Sản phẩm</h2>
+                    <button class="btn btn-primary" id="addProductBtn">
+                        <i class="fas fa-plus"></i> Thêm sản phẩm
+                    </button>
+                </div>
+                <div id="products-content">Nội dung quản lý sản phẩm sẽ được tải ở đây...</div>
+            </div>
+        </div>
+        
+        <!-- Tab Đơn hàng -->
+        <div id="orders" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2>Quản lý Đơn hàng</h2>
+                    <button class="btn btn-primary" id="refreshAllOrdersBtn">
+                        <i class="fas fa-sync"></i> Làm mới
+                    </button>
+                </div>
+                <div id="orders-content">Nội dung quản lý đơn hàng sẽ được tải ở đây...</div>
+            </div>
+        </div>
+        
+        <!-- Tab Khách hàng -->
+        <div id="customers" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2>Quản lý Khách hàng</h2>
+                    <button class="btn btn-primary" id="refreshAllCustomersBtn">
+                        <i class="fas fa-sync"></i> Làm mới
+                    </button>
+                </div>
+                <div id="customers-content">Nội dung quản lý khách hàng sẽ được tải ở đây...</div>
+            </div>
+        </div>
+        
+        <!-- Tab Báo cáo -->
+        <div id="reports" class="tab-content">
+            <div class="section">
+                <div class="section-header">
+                    <h2>Báo cáo Doanh thu</h2>
+                    <button class="btn btn-primary" id="generateReportBtn">
+                        <i class="fas fa-chart-bar"></i> Tạo báo cáo
+                    </button>
+                </div>
+                <div id="reports-content">Nội dung báo cáo sẽ được tải ở đây...</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="orderDetailModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Chi tiết đơn hàng</h3>
+                <span class="close">&times;</span>
+            </div>
+            <div id="orderDetailContent"></div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <!-- Socket.IO Client -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="/js/admin-main.js"></script>
+</body>
+</html>
